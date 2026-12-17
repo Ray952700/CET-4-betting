@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年12月 CET-4 师弟过级大型吃瓜盘口</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- 引入 Canvas Confetti 用于爆冷或赢钱庆祝特效 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        esports: {
+                            bg: '#090d16',
+                            card: '#111827',
+                            cardHover: '#1f2937',
+                            border: '#1e293b',
+                            neon: '#10b981',     // 荧光绿
+                            neonGlow: 'rgba(16, 185, 129, 0.25)',
+                            gold: '#f59e0b',     // 琥珀金
+                            goldGlow: 'rgba(245, 158, 11, 0.25)',
+                            danger: '#ef4444',   // 爆冷红
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'tremble': 'tremble 0.25s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-4px)' },
+                        },
+                        tremble: {
+                            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)' },
+                            '25%': { transform: 'translate(-2px, 1px) rotate(-1deg)' },
+                            '50%': { transform: 'translate(2px, -1px) rotate(1deg)' },
+                            '75%': { transform: 'translate(-1px, -2px) rotate(-0.5deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f3f4f6;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.08) 0%, transparent 40%);
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        /* 凭证锯齿边缘效果 */
+        .ticket-edge {
+            background-image: radial-gradient(circle at 10px 0, transparent 6px, #111827 7px);
+            background-size: 20px 10px;
+            background-repeat: repeat-x;
+        }
+        .selected-odd-card {
+            border-color: #10b981 !important;
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.15) 0%, rgba(17, 24, 39, 0.95) 100%) !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+        .avatar-shiver {
+            filter: contrast(1.15) saturate(0.75) hue-rotate(-15deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white pb-28 lg:pb-12">
+
+    <!-- 全局提示消息框 (替代 alert) -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-11/12 max-w-md"></div>
+
+    <!-- 顶部状态导航栏 -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-[#090d16]/90 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- 左侧状态指示 & 课题组花名 -->
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="relative flex h-2.5 w-2.5 shrink-0">
+                    <span id="sync-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span id="sync-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <button onclick="openNicknameModal()" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 rounded-full px-2.5 py-1 text-xs font-bold text-slate-200 transition truncate cursor-pointer">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                    <span id="header-nickname" class="truncate max-w-[90px] sm:max-w-[140px]">设置花名</span>
+                    <i data-lucide="edit-2" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                </button>
+                <span class="hidden lg:inline text-xs text-slate-400 ml-2">距查分悬念揭晓 <span id="countdown-timer" class="font-mono text-amber-400 font-bold">02:14:59</span></span>
+            </div>
+
+            <!-- 右侧虚拟吃瓜币余额 & 救济金按钮 -->
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <div class="bg-slate-900/90 border border-amber-500/30 rounded-full px-2.5 sm:px-4 py-1.5 flex items-center gap-1.5 shadow-inner">
+                    <span class="text-sm sm:text-base">🍉</span>
+                    <span class="text-xs text-slate-400 hidden sm:inline">吃瓜币:</span>
+                    <span id="user-balance" class="font-mono font-extrabold text-amber-400 text-xs sm:text-base">1000</span>
+                </div>
+                <button onclick="claimRelief()" title="破产救济或重置积分" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-[11px] sm:text-xs font-semibold text-emerald-400 border border-emerald-500/30 rounded-full px-2.5 sm:px-3 py-1.5 transition flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                    <span>救济金</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 顶部横幅 Hero Banner + 师弟公示档案 -->
+    <section class="relative overflow-hidden border-b border-slate-800/60 bg-gradient-to-b from-slate-900/70 to-transparent py-6 sm:py-9 px-4">
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 bg-[#111827]/90 border border-slate-800/90 rounded-3xl p-5 sm:p-7 shadow-2xl">
+                
+                <!-- 左侧：标题与课题组实时总奖池统计 -->
+                <div class="flex-1 text-center md:text-left space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold tracking-wide">
+                        <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                        <span>课题组微信群专享 · 实时同步吃瓜盘</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
+                        2026年12月 <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">CET-4 师弟过级</span> 课题组大竞猜
+                    </h1>
+                    <p class="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto md:mx-0">
+                        友情提示：理性吃瓜，切勿盲目相信“裸考奇迹”与“考前昨晚背了十个单词”。点击右侧师弟证件照可切换考前心理状态！
+                    </p>
+
+                    <!-- 课题组实时同步数据看板 -->
+                    <div class="pt-2 grid grid-cols-3 gap-2.5 sm:gap-4 max-w-lg mx-auto md:mx-0">
+                        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 sm:p-3 text-center">
+                            <span class="text-[11px] text-slate-400 block">全组总奖池</span>
+                            <span id="global-pool-total" class="font-mono font-black text-base sm:text-xl text-amber-400">0 🍉</span>
+                        </div>
+                        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 sm:p-3 text-center">
+                            <span class="text-[11px] text-slate-400 block">看衰不过比例</span>
+                            <span id="global-bearish-ratio" class="font-mono font-black text-base sm:text-xl text-emerald-400">92%</span>
+                        </div>
+                        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 sm:p-3 text-center">
+                            <span class="text-[11px] text-slate-400 block">参战同门人数</span>
+                            <span id="global-bettor-count" class="font-mono font-black text-base sm:text-xl text-white">0 人</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：本次风控核心标的 · 师弟照片公示牌 -->
+                <div class="shrink-0 w-full sm:w-auto flex flex-col items-center">
+                    <div onclick="toggleSubjectMood()" id="subject-card" class="group relative bg-gradient-to-b from-slate-800/80 to-slate-950 border-2 border-emerald-500/50 rounded-2xl p-3.5 w-64 sm:w-60 cursor-pointer transition-all duration-300 hover:scale-[1.02] shadow-xl shadow-emerald-500/10 select-none">
+                        <!-- 顶部标签 -->
+                        <div class="flex items-center justify-between text-[10px] font-bold mb-2">
+                            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">风控核心标的</span>
+                            <span class="text-slate-400 flex items-center gap-1"><i data-lucide="mouse-pointer-click" class="w-3 h-3"></i> 点我切换</span>
+                        </div>
+
+                        <!-- 师弟照片容器 -->
+                        <div class="relative w-full aspect-[3/4] rounded-xl overflow-hidden border border-slate-700 bg-blue-600 mb-2.5">
+                            <img id="subject-photo" src="8c5543eb9948415902b21cd52477a7ad.jpg" onerror="this.src='https://placehold.co/300x400/1d4ed8/ffffff?text=CET-4+Candidate'" alt="师弟战前定妆照" class="w-full h-full object-cover object-top transition-all duration-300">
+                            
+                            <!-- 动态状态印章 -->
+                            <div id="subject-stamp" class="absolute bottom-2 right-2 bg-emerald-500/95 text-slate-950 font-black text-xs px-2.5 py-1 rounded-lg shadow-lg transform -rotate-6 border border-white/40">
+                                😎 自信微笑 · 稳了
+                            </div>
+                        </div>
+
+                        <!-- 幽默档案说明 -->
+                        <div class="text-center space-y-1">
+                            <div class="text-xs font-black text-white">课题组头号焦点 · 参战师弟</div>
+                            <div id="subject-mood-desc" class="text-[11px] text-emerald-400 font-medium bg-slate-900/90 rounded-lg py-1 px-2 border border-slate-800">
+                                战前定妆照 / 准考证同款蓝底严阵以待
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 主内容区域：左侧盘口与评论，右侧投注单与群友榜 -->
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- 左侧 8 列：盘口区 + 课题组实时投注榜 + 弹幕热评 + 模拟开奖台 -->
+        <div class="lg:col-span-8 space-y-6 sm:space-y-8">
+            
+            <!-- 主盘口一：是否通过（425分及格线） -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-1.5 h-6 bg-emerald-500 rounded-full"></span>
+                        <h2 class="text-base sm:text-xl font-bold text-white">主盘口一：是否通过（425分及格线）</h2>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-md">胜负独赢盘</span>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4" id="market-pass">
+                    <!-- 选项 A -->
+                    <div onclick="toggleSelection('pass_no')" id="opt-pass_no" class="bet-card group relative bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div>
+                                    <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mb-1.5">🔥 课题组重注稳胆</span>
+                                    <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-emerald-300 transition">【大概率凉凉 / 绝对不过】</h3>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-[10px] text-slate-400 block">赔率</span>
+                                    <span class="font-mono text-2xl font-black text-emerald-400">1.15</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 bg-slate-950/60 rounded-lg px-3 py-2 border border-slate-800/80 mb-3">
+                                💡 &lt;425分，稳如老狗，庄家血亏保底项，闭眼冲就完事了。
+                            </p>
+                        </div>
+                        <!-- 实时资金池占比条 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] text-slate-400">
+                                <span>同门押注池</span>
+                                <span id="pool-text-pass_no" class="font-mono text-emerald-400 font-bold">0 🍉 (0%)</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="pool-bar-pass_no" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 选项 B -->
+                    <div onclick="toggleSelection('pass_yes')" id="opt-pass_yes" class="bet-card group relative bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div>
+                                    <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-1.5">⚡ 祖坟冒青烟级冷门</span>
+                                    <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-amber-300 transition">【奇迹过线 (≥425分)】</h3>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-[10px] text-slate-400 block">赔率</span>
+                                    <span class="font-mono text-2xl font-black text-amber-400">6.80</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 bg-slate-950/60 rounded-lg px-3 py-2 border border-slate-800/80 mb-3">
+                                🕵️ 建议一旦开出，立刻查查是不是买通了阅卷组。
+                            </p>
+                        </div>
+                        <!-- 实时资金池占比条 -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] text-slate-400">
+                                <span>同门押注池</span>
+                                <span id="pool-text-pass_yes" class="font-mono text-amber-400 font-bold">0 🍉 (0%)</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="pool-bar-pass_yes" class="h-full bg-amber-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主盘口二：精确分数区间预测 -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span>
+                        <h2 class="text-base sm:text-xl font-bold text-white">主盘口二：精确分数区间预测</h2>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-md">波胆区间盘</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5" id="market-range">
+                    <!-- 区间 1 -->
+                    <div onclick="toggleSelection('range_u300')" id="opt-range_u300" class="bet-card bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <span class="text-xs font-semibold text-slate-400">单词全靠蒙</span>
+                                <span class="font-mono text-xl font-black text-emerald-400">2.60</span>
+                            </div>
+                            <div class="font-bold text-white text-base mb-1">【&lt; 300分】</div>
+                            <p class="text-[11px] text-slate-500 mb-2">涂卡全凭直觉，听力纯享催眠曲</p>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slate-800/80 flex justify-between">
+                            <span>已押注池:</span>
+                            <span id="pool-text-range_u300" class="text-emerald-400">0 🍉</span>
+                        </div>
+                    </div>
+
+                    <!-- 区间 2 -->
+                    <div onclick="toggleSelection('range_300_379')" id="opt-range_300_379" class="bet-card relative bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">热门首选</span>
+                                <span class="font-mono text-xl font-black text-emerald-400">1.85</span>
+                            </div>
+                            <div class="font-bold text-white text-base mb-1">【300 - 379分】</div>
+                            <p class="text-[11px] text-slate-500 mb-2">经典重在参与，稳健发挥实力</p>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slate-800/80 flex justify-between">
+                            <span>已押注池:</span>
+                            <span id="pool-text-range_300_379" class="text-emerald-400">0 🍉</span>
+                        </div>
+                    </div>
+
+                    <!-- 区间 3 -->
+                    <div onclick="toggleSelection('range_380_424')" id="opt-range_380_424" class="bet-card bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400">最折磨人</span>
+                                <span class="font-mono text-xl font-black text-amber-400">3.20</span>
+                            </div>
+                            <div class="font-bold text-white text-base mb-1">【380 - 424分】</div>
+                            <p class="text-[11px] text-slate-500 mb-2">精准控分差几分，424分直接破防</p>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slate-800/80 flex justify-between">
+                            <span>已押注池:</span>
+                            <span id="pool-text-range_380_424" class="text-amber-400">0 🍉</span>
+                        </div>
+                    </div>
+
+                    <!-- 区间 4 -->
+                    <div onclick="toggleSelection('range_425_450')" id="opt-range_425_450" class="bet-card bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <span class="text-xs font-semibold text-amber-400/90">擦线祖师爷</span>
+                                <span class="font-mono text-xl font-black text-amber-400">8.50</span>
+                            </div>
+                            <div class="font-bold text-white text-base mb-1">【425 - 450分】</div>
+                            <p class="text-[11px] text-slate-500 mb-2">多一分浪费，少一分受罪</p>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slate-800/80 flex justify-between">
+                            <span>已押注池:</span>
+                            <span id="pool-text-range_425_450" class="text-amber-400">0 🍉</span>
+                        </div>
+                    </div>
+
+                    <!-- 区间 5 -->
+                    <div onclick="toggleSelection('range_o450')" id="opt-range_o450" class="bet-card sm:col-span-2 md:col-span-2 bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30">🛸 夺舍高分 · 学霸附体神迹</span>
+                                <span class="font-mono text-2xl font-black text-amber-400">25.00</span>
+                            </div>
+                            <div class="font-bold text-white text-base mb-1">【&gt; 450分】</div>
+                            <p class="text-[11px] text-slate-500 mb-2">建议直接送去考雅思托福，全课题组喊爹并包办一个月宵夜</p>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slate-800/80 flex justify-between">
+                            <span>已押注池:</span>
+                            <span id="pool-text-range_o450" class="text-purple-400">0 🍉</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 趣味附加盘 (Prop Bets) -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-1.5 h-6 bg-purple-500 rounded-full"></span>
+                        <h2 class="text-base sm:text-xl font-bold text-white">趣味附加盘（考场名场面 Prop Bets）</h2>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-md">花式吃瓜</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5" id="market-prop">
+                    <!-- 附加 1 -->
+                    <div onclick="toggleSelection('prop_sleep')" id="opt-prop_sleep" class="bet-card bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-lg">😴</span>
+                                <span class="font-mono text-xl font-black text-amber-400">4.50</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm mb-1">【听力直接睡着 / 涂错答题卡】</h3>
+                            <p class="text-[11px] text-slate-500 mb-2">耳机一戴谁也不爱，收卷铃响才惊醒</p>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slate-800/80 flex justify-between">
+                            <span>已押注池:</span>
+                            <span id="pool-text-prop_sleep" class="text-amber-400">0 🍉</span>
+                        </div>
+                    </div>
+
+                    <!-- 附加 2 -->
+                    <div onclick="toggleSelection('prop_chinglish')" id="opt-prop_chinglish" class="bet-card bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-lg">✍️</span>
+                                <span class="font-mono text-xl font-black text-emerald-400">2.10</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm mb-1">【作文写出中式神仙翻译】</h3>
+                            <p class="text-[11px] text-slate-500 mb-2">如 Good good study, day day up 级金句</p>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slate-800/80 flex justify-between">
+                            <span>已押注池:</span>
+                            <span id="pool-text-prop_chinglish" class="text-emerald-400">0 🍉</span>
+                        </div>
+                    </div>
+
+                    <!-- 附加 3 -->
+                    <div onclick="toggleSelection('prop_flag')" id="opt-prop_flag" class="bet-card bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-lg">🚩</span>
+                                <span class="font-mono text-xl font-black text-emerald-400">1.25</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm mb-1">【考完宣称“稳了”但实际不过】</h3>
+                            <p class="text-[11px] text-slate-500 mb-2">经典赛后嘴硬，出分瞬间火速静音</p>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slate-800/80 flex justify-between">
+                            <span>已押注池:</span>
+                            <span id="pool-text-prop_flag" class="text-emerald-400">0 🍉</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 课题组实时同步投注榜（全组同门下注直播） -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🔥</span>
+                        <div>
+                            <h2 class="text-base sm:text-xl font-bold text-white">课题组实时投注直播榜</h2>
+                            <p class="text-[11px] text-slate-400">微信群同门实时下注动态 · 点击可围观战书</p>
+                        </div>
+                    </div>
+                    <span id="group-feed-count" class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">0 笔全组注单</span>
+                </div>
+
+                <div id="group-bets-feed" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-500 text-center py-6">正在同步课题组实时投注数据...</p>
+                </div>
+            </div>
+
+            <!-- 吃瓜群众实时弹幕/热评区 -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">💬</span>
+                        <h2 class="text-base sm:text-xl font-bold text-white">课题组吃瓜实时吐槽墙</h2>
+                    </div>
+                    <span id="comment-count" class="text-xs text-slate-400">加载中...</span>
+                </div>
+
+                <!-- 发表吐槽表单 -->
+                <form onsubmit="addComment(event)" class="mb-5 bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="comment-author" placeholder="课题组花名 (默认同步顶部昵称)" maxlength="16" class="bg-slate-950 border border-slate-700/80 rounded-lg px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 sm:w-48">
+                    <input type="text" id="comment-text" placeholder="输入对师弟的锐评或立个Flag..." maxlength="80" required class="bg-slate-950 border border-slate-700/80 rounded-lg px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 flex-1">
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-lg transition shrink-0 cursor-pointer">
+                        发送吐槽
+                    </button>
+                </form>
+
+                <!-- 评论列表 -->
+                <div id="comments-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                    <!-- JS 动态渲染 -->
+                </div>
+            </div>
+
+            <!-- 隐藏/折叠的【管理员/庄家模拟开奖台】 -->
+            <div class="bg-gradient-to-r from-slate-900 via-[#131b2e] to-slate-900 border border-amber-500/30 rounded-2xl overflow-hidden shadow-xl">
+                <button onclick="toggleGodPanel()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-800/40 transition cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-bold text-amber-400 text-sm sm:text-base flex items-center gap-2">
+                                【管理员 / 庄家模拟开奖台】
+                                <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">全组统一结算</span>
+                            </h3>
+                            <p class="text-xs text-slate-400">查分日到了？展开输入师弟最终成绩，一键结算全课题组所有同门的战绩榜单！</p>
+                        </div>
+                    </div>
+                    <i id="god-panel-chevron" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0"></i>
+                </button>
+
+                <div id="god-panel-body" class="hidden border-t border-slate-800/80 p-5 space-y-5 bg-slate-950/50">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 分数输入与快捷随机 -->
+                        <div class="space-y-3">
+                            <label class="block text-xs font-bold text-slate-300">1. 设定师弟最终 CET-4 总分 (0 - 710分)</label>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="number" id="sim-score" min="0" max="710" value="368" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 font-mono font-bold text-lg text-emerald-400 w-24 focus:outline-none focus:border-amber-500">
+                                <button onclick="randomTragicScore()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 rounded-lg px-3 py-2 transition cursor-pointer">
+                                    🎲 随机生成惨烈分数
+                                </button>
+                                <button onclick="triggerUpsetScore()" class="flex-1 bg-amber-500/20 hover:bg-amber-500/30 text-xs font-semibold text-amber-300 border border-amber-500/40 rounded-lg px-3 py-2 transition cursor-pointer">
+                                    ⚡ 触发史诗级爆冷
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 附加名场面勾选 -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-300">2. 勾选考场实际发生的名场面（用于结算附加盘）</label>
+                            <div class="space-y-1.5 text-xs text-slate-300">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="sim-prop-sleep" class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-0">
+                                    <span>听力直接睡着 / 涂错答题卡</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="sim-prop-chinglish" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-0">
+                                    <span>作文写出中式神仙翻译 (如 Good good study)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="sim-prop-flag" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-0">
+                                    <span>考完宣称“稳了” (若总分&lt;425自动判定命中)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800/80">
+                        <span class="text-xs text-slate-400">将对全课题组所有 <strong class="text-white">“待开奖”</strong> 订单进行云端派彩并生成全组战绩榜</span>
+                        <button onclick="settleAllBets()" class="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 text-slate-950 font-black text-sm px-6 py-2.5 rounded-xl shadow-lg shadow-amber-500/20 transition cursor-pointer flex items-center justify-center gap-2">
+                            <i data-lucide="gavel" class="w-4 h-4"></i>
+                            <span>立即开奖并结算全组战绩</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 右侧 4 列：吃瓜投注单 & 我的投注记录 -->
+        <div id="bet-slip-section" class="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
+            
+            <!-- 吃瓜投注单面板 -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+                <div class="bg-slate-900/90 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="ticket" class="w-5 h-5 text-emerald-400"></i>
+                        <h2 class="font-bold text-white text-base">我的吃瓜投注单</h2>
+                        <span id="slip-count-badge" class="bg-emerald-500 text-slate-950 font-mono font-extrabold text-xs px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <button onclick="clearSlip()" class="text-xs text-slate-400 hover:text-rose-400 transition cursor-pointer">清空选项</button>
+                </div>
+
+                <div class="p-5">
+                    <!-- 当前下单人花名提示 -->
+                    <div onclick="openNicknameModal()" class="mb-3 bg-slate-950/90 border border-slate-800 hover:border-emerald-500/40 rounded-xl px-3.5 py-2 flex items-center justify-between cursor-pointer transition">
+                        <span class="text-xs text-slate-400">实名吃瓜花名：</span>
+                        <span class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                            <span id="slip-nickname">未设置花名</span>
+                            <i data-lucide="pencil" class="w-3 h-3"></i>
+                        </span>
+                    </div>
+
+                    <!-- 已选列表 -->
+                    <div id="slip-items" class="space-y-2.5 max-h-60 overflow-y-auto mb-4">
+                        <div class="text-center py-7 text-slate-500 text-xs space-y-2 border border-dashed border-slate-800 rounded-xl">
+                            <p class="text-2xl">👆</p>
+                            <p>点击上方任意赔率卡片加入吃瓜盘</p>
+                            <p class="text-[11px] text-slate-600">支持单注稳健吃瓜，也支持多注组合串关！</p>
+                        </div>
+                    </div>
+
+                    <!-- 下注金额控制区 -->
+                    <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>投注吃瓜币</span>
+                            <span>可用: <strong id="slip-avail-balance" class="text-amber-400 font-mono">1000</strong></span>
+                        </div>
+
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base">🍉</span>
+                            <input type="number" id="bet-amount" value="100" min="10" step="10" oninput="updatePotentialWin()" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl pl-10 pr-4 py-2.5 font-mono font-bold text-white text-base focus:outline-none">
+                        </div>
+
+                        <!-- 快捷筹码按钮 -->
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" onclick="setBetAmount(50)" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-mono font-bold text-slate-300 py-2 rounded-lg border border-slate-700 transition cursor-pointer">50</button>
+                            <button type="button" onclick="setBetAmount(100)" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-mono font-bold text-slate-300 py-2 rounded-lg border border-slate-700 transition cursor-pointer">100</button>
+                            <button type="button" onclick="setBetAmount(500)" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-mono font-bold text-slate-300 py-2 rounded-lg border border-slate-700 transition cursor-pointer">500</button>
+                            <button type="button" onclick="setAllIn()" class="bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-xs font-mono font-extrabold text-amber-400 py-2 rounded-lg border border-amber-500/40 transition cursor-pointer">All in</button>
+                        </div>
+
+                        <!-- 综合赔率与预计收益 -->
+                        <div class="bg-slate-950/80 rounded-xl p-3.5 border border-slate-800/80 space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-400">当前组合综合赔率</span>
+                                <span id="total-odds" class="font-mono font-bold text-emerald-400">0.00x</span>
+                            </div>
+                            <div class="flex justify-between items-baseline">
+                                <span class="text-xs text-slate-400">预计可赢取吃瓜币</span>
+                                <span id="potential-win" class="font-mono font-black text-xl text-amber-400">0</span>
+                            </div>
+                        </div>
+
+                        <!-- 确认下注按钮 -->
+                        <button onclick="placeBet()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] text-slate-950 font-black text-sm sm:text-base py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 transition cursor-pointer flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            <span>立即锁单 · 同步全组并生成战书</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 我的投注记录 -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+                        <span>我的个人下注记录</span>
+                    </h3>
+                    <span id="history-count" class="text-xs text-slate-500">0 笔订单</span>
+                </div>
+                <div id="bet-history-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-500 text-center py-6">暂无下注记录，快去选几个稳胆吧！</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 移动端微信单手操作底部悬浮快捷栏 (仅在小于 lg 屏幕显示) -->
+    <div id="mobile-sticky-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0d1322]/95 backdrop-blur-lg border-t border-slate-800 px-4 py-2.5 flex items-center justify-between gap-3 shadow-2xl">
+        <div onclick="scrollToSlip()" class="flex items-center gap-2.5 cursor-pointer min-w-0">
+            <div class="relative bg-emerald-500/20 border border-emerald-500/40 p-2 rounded-xl text-emerald-400 shrink-0">
+                <i data-lucide="ticket" class="w-5 h-5"></i>
+                <span id="mobile-slip-count" class="absolute -top-1.5 -right-1.5 bg-emerald-500 text-slate-950 font-mono font-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            </div>
+            <div class="truncate">
+                <div class="text-xs font-bold text-white truncate">已选 <span id="mobile-selected-num" class="text-emerald-400">0</span> 项 · 赔率 <span id="mobile-odds-text" class="font-mono text-amber-400">0.00x</span></div>
+                <div class="text-[11px] text-slate-400 truncate">预计可赢 <span id="mobile-win-text" class="font-mono text-amber-400 font-bold">0</span> 🍉</div>
+            </div>
+        </div>
+        <button onclick="scrollToSlip()" class="bg-gradient-to-r from-emerald-500 to-teal-500 active:scale-95 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shrink-0 shadow-lg shadow-emerald-500/20">
+            去下注 / 锁单
+        </button>
+    </div>
+
+    <!-- 课题组花名设置弹窗 Modal -->
+    <div id="nickname-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                </span>
+                <div>
+                    <h3 class="text-base font-black text-white">认领课题组吃瓜花名</h3>
+                    <p class="text-xs text-slate-400">方便微信群友认出是谁在重注看衰师弟</p>
+                </div>
+            </div>
+
+            <form onsubmit="saveNickname(event)" class="space-y-3">
+                <input type="text" id="nickname-input" placeholder="例如：研三老学长 / 摸鱼小王 / 导师眼线" maxlength="16" required class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none">
+                
+                <!-- 快捷花名推荐 -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="fillPresetName('研二大师兄')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg">研二大师兄</button>
+                    <button type="button" onclick="fillPresetName('隔壁工位学姐')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg">隔壁工位学姐</button>
+                    <button type="button" onclick="fillPresetName('匿名吃瓜同门')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg">匿名吃瓜同门</button>
+                    <button type="button" onclick="fillPresetName('实验室财务')" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg">实验室财务</button>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeNicknameModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+                        取消
+                    </button>
+                    <button type="submit" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black py-2.5 rounded-xl transition cursor-pointer">
+                        确认进入盘口
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 电子吃瓜凭证弹窗 Modal (带师弟头像与截图分享优化) -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl my-auto">
+            <!-- 顶部装饰条 -->
+            <div class="bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 h-2"></div>
+            
+            <div class="p-5 sm:p-6 relative" id="printable-ticket">
+                <!-- 头部带师弟小头像 -->
+                <div class="flex items-center justify-between border-b border-dashed border-slate-700 pb-4 mb-4 gap-3">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block">GROUP BETTING SLIP</span>
+                        <h3 class="text-base sm:text-lg font-black text-white truncate">2026 CET-4 课题组吃瓜战书</h3>
+                        <span class="text-xs text-slate-400 block mt-0.5">下注人：<strong id="modal-ticket-bettor" class="text-emerald-400">匿名同门</strong></span>
+                    </div>
+                    <img src="8c5543eb9948415902b21cd52477a7ad.jpg" onerror="this.src='https://placehold.co/100x120/1d4ed8/ffffff?text=CET4'" alt="标的头像" class="w-12 h-14 rounded-lg object-cover object-top border border-amber-500/50 shrink-0 shadow">
+                </div>
+
+                <div class="space-y-1.5 text-xs mb-3.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">凭证编号：</span>
+                        <span id="modal-ticket-id" class="font-mono text-slate-200 font-bold">#CET4-8848</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">锁单时间：</span>
+                        <span id="modal-ticket-time" class="font-mono text-slate-300">2026-12-17 15:30:00</span>
+                    </div>
+                </div>
+
+                <!-- 投注项明细 -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 mb-3.5 space-y-2">
+                    <div class="text-[11px] font-bold text-slate-400 mb-1">已锁定预测项：</div>
+                    <div id="modal-ticket-items" class="space-y-1.5 text-xs">
+                        <!-- JS 填充 -->
+                    </div>
+                </div>
+
+                <!-- 金额与收益 -->
+                <div class="grid grid-cols-2 gap-3 bg-slate-900/80 rounded-xl p-3 border border-slate-800 mb-3.5">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">投入吃瓜币</span>
+                        <span id="modal-ticket-stake" class="font-mono font-bold text-base text-white">100 🍉</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] text-slate-400 block">预计可赢取</span>
+                        <span id="modal-ticket-payout" class="font-mono font-black text-lg text-amber-400">115 🍉</span>
+                    </div>
+                </div>
+
+                <!-- 师兄姐嘲讽语录 -->
+                <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-center">
+                    <p id="modal-ticket-quote" class="text-xs font-medium text-amber-300 italic">
+                        “这把 1.15 闭眼冲，要是师弟真过了，我当场把四级词汇书吃下去！”
+                    </p>
+                </div>
+                <p class="text-[10px] text-center text-slate-500 mt-2.5">📱 微信内可直接长按/截屏本卡片发至课题组群聊</p>
+            </div>
+
+            <!-- 底部操作按钮 -->
+            <div class="bg-slate-900 px-5 py-3.5 border-t border-slate-800 flex gap-2.5">
+                <button onclick="copyTicketText()" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-bold py-2.5 rounded-xl border border-slate-700 transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <i data-lucide="copy" class="w-4 h-4 text-emerald-400"></i>
+                    <span>复制战书发微信群</span>
+                </button>
+                <button onclick="closeTicketModal()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 text-xs font-black py-2.5 rounded-xl transition cursor-pointer">
+                    收好凭证
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 开奖结算战报弹窗 Modal (带全课题组战绩榜单) -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="bg-[#111827] border border-amber-500/40 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl my-auto">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-4 flex items-center justify-between">
+                <h3 class="text-slate-950 font-black text-base sm:text-lg flex items-center gap-2">
+                    <span>🏆</span>
+                    <span>2026年12月 CET-4 课题组最终开奖战报</span>
+                </h3>
+                <button onclick="closeResultModal()" class="text-slate-950 hover:opacity-75 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+                <!-- 师弟成绩大字报 -->
+                <div class="flex items-center gap-4 bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <img src="8c5543eb9948415902b21cd52477a7ad.jpg" onerror="this.src='https://placehold.co/100x120/1d4ed8/ffffff?text=CET4'" alt="师弟" class="w-16 h-20 rounded-xl object-cover object-top border border-slate-700 shrink-0">
+                    <div class="flex-1 text-center sm:text-left">
+                        <span class="text-xs text-slate-400 block">师弟最终查分成绩</span>
+                        <div id="res-score-display" class="font-mono text-4xl sm:text-5xl font-black text-rose-500 my-1">368 分</div>
+                        <span id="res-status-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                            ❌ 遗憾落榜 · 意料之中！
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 考场名场面结果 -->
+                <div class="text-xs space-y-1 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+                    <div class="font-bold text-slate-300">📋 考场实况核验：</div>
+                    <div id="res-props-summary" class="text-slate-400 space-y-0.5"></div>
+                </div>
+
+                <!-- 全课题组战绩榜单 -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400">🏅 课题组同门战绩结算榜</span>
+                        <span id="res-settled-count" class="text-[11px] text-slate-400">本轮结算 0 笔</span>
+                    </div>
+                    <div id="res-group-leaderboard" class="space-y-1.5 max-h-40 overflow-y-auto text-xs">
+                        <!-- JS 填充 -->
+                    </div>
+                </div>
+
+                <!-- 个人盈亏结算 -->
+                <div class="bg-gradient-to-r from-slate-900 to-slate-800 border border-slate-700 rounded-xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-slate-400 block">我的本轮净盈亏</span>
+                        <span id="res-new-balance" class="font-mono text-xs text-amber-400 block mt-0.5">当前余额: 1000 🍉</span>
+                    </div>
+                    <div class="text-right">
+                        <span id="res-net-profit" class="font-mono text-2xl font-black text-emerald-400">+0 🍉</span>
+                    </div>
+                </div>
+
+                <button onclick="closeResultModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl transition cursor-pointer">
+                    朕已阅 · 退下吧
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ================= 数据配置与状态 =================
+        const MARKETS = {
+            'pass_no': { id: 'pass_no', group: 'pass', name: '大概率凉凉 / 绝对不过 (<425分)', odds: 1.15, tag: '稳健保底' },
+            'pass_yes': { id: 'pass_yes', group: 'pass', name: '奇迹过线 (≥425分)', odds: 6.80, tag: '超级冷门' },
+            'range_u300': { id: 'range_u300', group: 'range', name: '< 300分 · 单词全靠蒙', odds: 2.60, tag: '精准区间' },
+            'range_300_379': { id: 'range_300_379', group: 'range', name: '300-379分 · 重在参与', odds: 1.85, tag: '热门区间' },
+            'range_380_424': { id: 'range_380_424', group: 'range', name: '380-424分 · 精准控分', odds: 3.20, tag: '折磨区间' },
+            'range_425_450': { id: 'range_425_450', group: 'range', name: '425-450分 · 擦线祖师爷', odds: 8.50, tag: '擦线奇迹' },
+            'range_o450': { id: 'range_o450', group: 'range', name: '> 450分 · 夺舍高分学霸附体', odds: 25.00, tag: '史诗神迹' },
+            'prop_sleep': { id: 'prop_sleep', group: 'prop', name: '听力睡着 / 涂错答题卡', odds: 4.50, tag: '趣味附加' },
+            'prop_chinglish': { id: 'prop_chinglish', group: 'prop', name: '作文写出中式神仙翻译', odds: 2.10, tag: '趣味附加' },
+            'prop_flag': { id: 'prop_flag', group: 'prop', name: '考完宣称“稳了”实际不过', odds: 1.25, tag: '经典Flag' }
+        };
+
+        const TAUNT_QUOTES = [
+            "“昨天还看他在峡谷连跪，这把 1.15 闭眼重注，庄家哭晕在厕所！”",
+            "“买 425 以上的兄弟纯属做慈善，建议直接把吃瓜币捐给希望工程。”",
+            "“如果师弟这次能过四级，我当场把这本《星火英语》生吞了！”",
+            "“听说他考前唯一背过的单词是 Abandon，这波 300-379 分稳如泰山。”",
+            "“重注冷门奇迹通过！万一祖坟冒青烟了，今晚全课题组海底捞走起！”",
+            "“精准控分 424 才是对裸考人最大的尊重，坐等查分日现场直播破防！”"
+        ];
+
+        const DEFAULT_COMMENTS = [
+            { id: 'init1', author: '研二大师兄', text: '昨天凌晨两点还看他在打游戏，这把 1.15 闭眼冲，谁不买谁亏！', createdAt: Date.now() - 180000, badge: '重注不过' },
+            { id: 'init2', author: '寝室长老王', text: '买 425 以上的兄弟纯属做慈善，建议直接转我吃顿好的。', createdAt: Date.now() - 480000, badge: '理智吃瓜' },
+            { id: 'init3', author: '隔壁工位学姐', text: '我压了 200 块【作文写出中式神仙翻译】，上次他把“好好学习”写成 Good good study 笑死我了。', createdAt: Date.now() - 900000, badge: '预言家' }
+        ];
+
+        // 状态变量
+        let balance = 1000;
+        let selectedIds = [];
+        let allGroupBets = []; // 云端同步的全课题组注单
+        let allComments = [...DEFAULT_COMMENTS];
+        let userNickname = '';
+        let currentUser = null;
+        let db = null;
+        let auth = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'cet4-group-betting';
+        let isFirebaseReady = false;
+        let subjectMoodState = 0; // 0: 自信微笑, 1: 灵魂颤抖, 2: 考前祈祷
+        let currentModalOrder = null;
+
+        // ================= Firebase 多人实时同步初始化 =================
+        async function initFirebaseSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error('No firebase config');
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        isFirebaseReady = true;
+                        startRealtimeListeners();
+                    }
+                });
+            } catch (err) {
+                console.warn('运行在单机预览模式:', err);
+                renderAllSyncedUI();
+            }
+        }
+
+        function startRealtimeListeners() {
+            if (!db || !currentUser) return;
+
+            // 1. 监听个人云端资料（余额与课题组花名）
+            const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+            onSnapshot(profileRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (typeof data.balance === 'number') balance = data.balance;
+                    if (data.nickname) {
+                        userNickname = data.nickname;
+                        updateNicknameUI();
+                    }
+                    updateBalanceUI();
+                } else {
+                    // 初始化新同门档案
+                    const randomTag = '同门#' + currentUser.uid.slice(0, 4).toUpperCase();
+                    userNickname = randomTag;
+                    updateNicknameUI();
+                    setDoc(profileRef, { balance: 1000, nickname: randomTag }, { merge: true });
+                }
+            }, (error) => console.error('Profile sync error:', error));
+
+            // 2. 监听全课题组公共投注单集合
+            const betsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cet4_group_bets');
+            onSnapshot(betsCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    list.push({ docId: docSnap.id, ...docSnap.data() });
+                });
+                // 内存中按时间倒序排列
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                allGroupBets = list;
+                renderAllSyncedUI();
+            }, (error) => console.error('Bets sync error:', error));
+
+            // 3. 监听全课题组实时吐槽墙集合
+            const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cet4_group_comments');
+            onSnapshot(commentsCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                if (list.length > 0) {
+                    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    allComments = list;
+                } else {
+                    allComments = [...DEFAULT_COMMENTS];
+                }
+                renderComments();
+            }, (error) => console.error('Comments sync error:', error));
+        }
+
+        async function syncUserProfile() {
+            updateBalanceUI();
+            updateNicknameUI();
+            if (isFirebaseReady && db && currentUser) {
+                try {
+                    const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+                    await setDoc(profileRef, { balance, nickname: userNickname }, { merge: true });
+                } catch (e) {
+                    console.error('保存个人资料失败:', e);
+                }
+            }
+        }
+
+        // ================= 师弟头像状态切换交互 =================
+        window.toggleSubjectMood = function() {
+            subjectMoodState = (subjectMoodState + 1) % 3;
+            const photo = document.getElementById('subject-photo');
+            const stamp = document.getElementById('subject-stamp');
+            const desc = document.getElementById('subject-mood-desc');
+            const card = document.getElementById('subject-card');
+
+            photo.classList.remove('animate-tremble', 'avatar-shiver');
+            card.classList.remove('border-emerald-500/50', 'border-rose-500/70', 'border-amber-500/70');
+
+            if (subjectMoodState === 0) {
+                card.classList.add('border-emerald-500/50');
+                stamp.className = 'absolute bottom-2 right-2 bg-emerald-500/95 text-slate-950 font-black text-xs px-2.5 py-1 rounded-lg shadow-lg transform -rotate-6 border border-white/40';
+                stamp.textContent = '😎 自信微笑 · 稳了';
+                desc.className = 'text-[11px] text-emerald-400 font-medium bg-slate-900/90 rounded-lg py-1 px-2 border border-slate-800';
+                desc.textContent = '战前定妆照 / 准考证同款蓝底严阵以待';
+            } else if (subjectMoodState === 1) {
+                photo.classList.add('animate-tremble', 'avatar-shiver');
+                card.classList.add('border-rose-500/70');
+                stamp.className = 'absolute bottom-2 right-2 bg-rose-500/95 text-white font-black text-xs px-2.5 py-1 rounded-lg shadow-lg transform rotate-6 border border-white/40';
+                stamp.textContent = '😱 灵魂颤抖 · 听力听天书';
+                desc.className = 'text-[11px] text-rose-400 font-medium bg-slate-900/90 rounded-lg py-1 px-2 border border-slate-800';
+                desc.textContent = 'Abandon 刚背完，发卷发现全不认识';
+            } else {
+                card.classList.add('border-amber-500/70');
+                stamp.className = 'absolute bottom-2 right-2 bg-amber-400/95 text-slate-950 font-black text-xs px-2.5 py-1 rounded-lg shadow-lg transform -rotate-3 border border-white/40';
+                stamp.textContent = '🙏 三短一长选最长';
+                desc.className = 'text-[11px] text-amber-400 font-medium bg-slate-900/90 rounded-lg py-1 px-2 border border-slate-800';
+                desc.textContent = '转发锦鲤保佑 425 擦线飘过！';
+            }
+        };
+
+        // ================= 花名设置弹窗 =================
+        window.openNicknameModal = function() {
+            document.getElementById('nickname-input').value = userNickname;
+            const modal = document.getElementById('nickname-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeNicknameModal = function() {
+            const modal = document.getElementById('nickname-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.fillPresetName = function(name) {
+            document.getElementById('nickname-input').value = name;
+        };
+
+        window.saveNickname = function(e) {
+            e.preventDefault();
+            const val = document.getElementById('nickname-input').value.trim();
+            if (!val) return;
+            userNickname = val;
+            syncUserProfile();
+            closeNicknameModal();
+            showToast(`🎉 欢迎【${userNickname}】加入课题组吃瓜盘口！`, 'info');
+        };
+
+        function updateNicknameUI() {
+            const display = userNickname || '设置花名';
+            document.getElementById('header-nickname').textContent = display;
+            document.getElementById('slip-nickname').textContent = display;
+            const commentAuthor = document.getElementById('comment-author');
+            if (commentAuthor && !commentAuthor.value) {
+                commentAuthor.placeholder = `花名: ${display}`;
+            }
+        }
+
+        // ================= 实时资金池与全组榜单渲染 =================
+        function renderAllSyncedUI() {
+            updatePoolStats();
+            renderGroupBetsFeed();
+            renderMyHistory();
+        }
+
+        function updatePoolStats() {
+            const poolMap = {};
+            Object.keys(MARKETS).forEach(k => poolMap[k] = 0);
+
+            let totalPool = 0;
+            const uniqueBettors = new Set();
+
+            allGroupBets.forEach(order => {
+                totalPool += (order.stake || 0);
+                if (order.bettorName) uniqueBettors.add(order.bettorName);
+                (order.items || []).forEach(it => {
+                    if (poolMap[it.id] !== undefined) {
+                        poolMap[it.id] += (order.stake || 0);
+                    }
+                });
+            });
+
+            // 更新顶部数据看板
+            document.getElementById('global-pool-total').textContent = `${totalPool} 🍉`;
+            document.getElementById('global-bettor-count').textContent = `${uniqueBettors.size} 人`;
+
+            const passTotal = poolMap['pass_no'] + poolMap['pass_yes'];
+            const bearishPct = passTotal > 0 ? Math.round((poolMap['pass_no'] / passTotal) * 100) : 92;
+            const bullishPct = passTotal > 0 ? (100 - bearishPct) : 8;
+            document.getElementById('global-bearish-ratio').textContent = `${bearishPct}%`;
+
+            // 更新主盘口一进度条
+            const noElText = document.getElementById('pool-text-pass_no');
+            const noElBar = document.getElementById('pool-bar-pass_no');
+            if (noElText && noElBar) {
+                noElText.textContent = `${poolMap['pass_no']} 🍉 (${bearishPct}%)`;
+                noElBar.style.width = `${bearishPct}%`;
+            }
+
+            const yesElText = document.getElementById('pool-text-pass_yes');
+            const yesElBar = document.getElementById('pool-bar-pass_yes');
+            if (yesElText && yesElBar) {
+                yesElText.textContent = `${poolMap['pass_yes']} 🍉 (${bullishPct}%)`;
+                yesElBar.style.width = `${bullishPct}%`;
+            }
+
+            // 更新其他盘口押注池金额
+            Object.keys(poolMap).forEach(id => {
+                if (id === 'pass_no' || id === 'pass_yes') return;
+                const el = document.getElementById(`pool-text-${id}`);
+                if (el) el.textContent = `${poolMap[id]} 🍉`;
+            });
+        }
+
+        function renderGroupBetsFeed() {
+            const feed = document.getElementById('group-bets-feed');
+            document.getElementById('group-feed-count').textContent = `${allGroupBets.length} 笔全组注单`;
+
+            if (allGroupBets.length === 0) {
+                feed.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">课题组暂无人出手，快抢占沙发重注第一单！</p>`;
+                return;
+            }
+
+            feed.innerHTML = allGroupBets.map((o, idx) => {
+                let statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">待开奖</span>`;
+                if (o.status === 'won') {
+                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">赢 +${o.actualPayout}🍉</span>`;
+                } else if (o.status === 'lost') {
+                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-500">已打水漂</span>`;
+                }
+                const summary = (o.items || []).map(i => i.name).join(' + ');
+                return `
+                    <div onclick="openGroupTicketByIndex(${idx})" class="bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 rounded-xl p-3 cursor-pointer transition flex items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-emerald-400 truncate">${escapeHtml(o.bettorName || '神秘同门')}</span>
+                                <span class="text-[10px] text-slate-500 font-mono">${o.time || ''}</span>
+                            </div>
+                            <p class="text-xs text-slate-200 font-medium truncate">押注：${escapeHtml(summary)}</p>
+                        </div>
+                        <div class="text-right shrink-0 space-y-1">
+                            <div>${statusBadge}</div>
+                            <div class="text-[11px] font-mono text-amber-400 font-bold">投 ${o.stake} 🍉 (@${o.totalOdds})</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.openGroupTicketByIndex = function(idx) {
+            if (allGroupBets[idx]) openTicketModal(allGroupBets[idx]);
+        };
+
+        function renderMyHistory() {
+            const list = document.getElementById('bet-history-list');
+            const myUid = currentUser ? currentUser.uid : 'local';
+            const myBets = allGroupBets.filter(o => o.uid === myUid);
+            document.getElementById('history-count').textContent = `${myBets.length} 笔订单`;
+
+            if (myBets.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">暂无个人下注记录，快去选几个稳胆吧！</p>`;
+                return;
+            }
+
+            list.innerHTML = myBets.map((o) => {
+                let statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">待开奖</span>`;
+                if (o.status === 'won') {
+                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">已中奖 +${o.actualPayout}</span>`;
+                } else if (o.status === 'lost') {
+                    statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-500">未命中</span>`;
+                }
+                const summary = (o.items || []).map(i => i.name).join(' + ');
+                const globalIdx = allGroupBets.findIndex(item => item.id === o.id);
+
+                return `
+                    <div onclick="openGroupTicketByIndex(${globalIdx})" class="bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 rounded-xl p-3 cursor-pointer transition space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[11px] text-slate-400">#${o.id}</span>
+                            ${statusBadge}
+                        </div>
+                        <p class="text-xs font-bold text-slate-200 line-clamp-1">${escapeHtml(summary)}</p>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/60">
+                            <span>本金: <strong class="text-white font-mono">${o.stake}</strong></span>
+                            <span>综合赔率: <strong class="text-emerald-400 font-mono">${o.totalOdds}x</strong></span>
+                            <span>预计: <strong class="text-amber-400 font-mono">${o.potentialPayout}</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================= 初始化与基础工具 =================
+        window.onload = function() {
+            lucide.createIcons();
+            updateBalanceUI();
+            renderComments();
+            startCountdown();
+            initFirebaseSync();
+        };
+
+        function startCountdown() {
+            let seconds = 2 * 3600 + 14 * 60 + 59;
+            setInterval(() => {
+                if (seconds > 0) seconds--;
+                const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+                const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+                const s = String(seconds % 60).padStart(2, '0');
+                const el = document.getElementById('countdown-timer');
+                if (el) el.textContent = `${h}:${m}:${s}`;
+            }, 1000);
+        }
+
+        window.showToast = function(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-900 border-emerald-500/50 text-emerald-300',
+                warn: 'bg-slate-900 border-amber-500/50 text-amber-300',
+                error: 'bg-slate-900 border-rose-500/50 text-rose-300'
+            };
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all duration-300`;
+            toast.innerHTML = `<span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        };
+
+        function updateBalanceUI() {
+            document.getElementById('user-balance').textContent = balance;
+            document.getElementById('slip-avail-balance').textContent = balance;
+        }
+
+        window.claimRelief = function() {
+            if (balance >= 500) {
+                balance = 1000;
+                showToast('🔄 吃瓜币已重置为 1000 初始本金！', 'info');
+            } else {
+                balance += 1000;
+                showToast('🎁 触发“课题组吃瓜低保救济金”！已到账 +1000 吃瓜币！', 'warn');
+            }
+            syncUserProfile();
+        };
+
+        window.scrollToSlip = function() {
+            const el = document.getElementById('bet-slip-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // ================= 盘口选择与投注单逻辑 =================
+        window.toggleSelection = function(id) {
+            const item = MARKETS[id];
+            if (!item) return;
+
+            const idx = selectedIds.indexOf(id);
+            if (idx > -1) {
+                selectedIds.splice(idx, 1);
+            } else {
+                if (item.group === 'pass' || item.group === 'range') {
+                    selectedIds = selectedIds.filter(existingId => MARKETS[existingId].group !== item.group);
+                }
+                selectedIds.push(id);
+            }
+
+            syncCardsUI();
+            renderSlip();
+        };
+
+        function syncCardsUI() {
+            Object.keys(MARKETS).forEach(id => {
+                const card = document.getElementById(`opt-${id}`);
+                if (!card) return;
+                if (selectedIds.includes(id)) {
+                    card.classList.add('selected-odd-card');
+                } else {
+                    card.classList.remove('selected-odd-card');
+                }
+            });
+        }
+
+        window.clearSlip = function() {
+            selectedIds = [];
+            syncCardsUI();
+            renderSlip();
+        };
+
+        function renderSlip() {
+            const container = document.getElementById('slip-items');
+            const badge = document.getElementById('slip-count-badge');
+            badge.textContent = selectedIds.length;
+            document.getElementById('mobile-slip-count').textContent = selectedIds.length;
+            document.getElementById('mobile-selected-num').textContent = selectedIds.length;
+
+            if (selectedIds.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-7 text-slate-500 text-xs space-y-2 border border-dashed border-slate-800 rounded-xl">
+                        <p class="text-2xl">👆</p>
+                        <p>点击上方任意赔率卡片加入吃瓜盘</p>
+                        <p class="text-[11px] text-slate-600">支持单注稳健吃瓜，也支持多注组合串关！</p>
+                    </div>
+                `;
+                updatePotentialWin();
+                return;
+            }
+
+            container.innerHTML = selectedIds.map(id => {
+                const m = MARKETS[id];
+                return `
+                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[10px] text-emerald-400 font-semibold block">${m.tag}</span>
+                            <span class="text-xs font-bold text-white truncate block">${m.name}</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="font-mono font-black text-amber-400 text-sm">@${m.odds.toFixed(2)}</span>
+                            <button onclick="toggleSelection('${id}')" class="text-slate-500 hover:text-rose-400 transition cursor-pointer">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+            updatePotentialWin();
+        }
+
+        function getCombinedOdds() {
+            if (selectedIds.length === 0) return 0;
+            return selectedIds.reduce((acc, id) => acc * MARKETS[id].odds, 1);
+        }
+
+        window.updatePotentialWin = function() {
+            const amount = parseFloat(document.getElementById('bet-amount').value) || 0;
+            const totalOdds = getCombinedOdds();
+            const oddsStr = totalOdds > 0 ? `${totalOdds.toFixed(2)}x` : '0.00x';
+            const win = Math.round(amount * totalOdds);
+
+            document.getElementById('total-odds').textContent = oddsStr;
+            document.getElementById('potential-win').textContent = win;
+            document.getElementById('mobile-odds-text').textContent = oddsStr;
+            document.getElementById('mobile-win-text').textContent = win;
+        };
+
+        window.setBetAmount = function(val) {
+            document.getElementById('bet-amount').value = val;
+            updatePotentialWin();
+        };
+
+        window.setAllIn = function() {
+            if (balance <= 0) {
+                showToast('🍉 余额不足，先点击顶部“救济金”领取低保吧！', 'warn');
+                return;
+            }
+            document.getElementById('bet-amount').value = balance;
+            updatePotentialWin();
+            showToast('🔥 已开启全仓梭哈模式！赢了海底捞，输了下海干活！', 'warn');
+        };
+
+        // 提交下注并同步云端
+        window.placeBet = async function() {
+            if (selectedIds.length === 0) {
+                showToast('⚠️ 请先至少选择一个吃瓜预测项！', 'warn');
+                return;
+            }
+
+            if (!userNickname || userNickname.startsWith('同门#')) {
+                // 引导设置花名，但不强制阻断
+                if (!userNickname) userNickname = '匿名吃瓜同门';
+            }
+
+            const stake = Math.floor(Number(document.getElementById('bet-amount').value));
+            if (isNaN(stake) || stake < 10) {
+                showToast('⚠️ 单笔最低投注 10 吃瓜币！', 'warn');
+                return;
+            }
+
+            if (stake > balance) {
+                showToast('💸 吃瓜币余额不足！可点击顶部领取救济金。', 'error');
+                return;
+            }
+
+            balance -= stake;
+            await syncUserProfile();
+
+            const totalOdds = Number(getCombinedOdds().toFixed(2));
+            const potentialPayout = Math.round(stake * totalOdds);
+            const ticketId = 'CET4-' + Math.floor(100000 + Math.random() * 900000);
+            const nowStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            const itemsSnapshot = selectedIds.map(id => ({ ...MARKETS[id] }));
+            const quote = TAUNT_QUOTES[Math.floor(Math.random() * TAUNT_QUOTES.length)];
+
+            const order = {
+                id: ticketId,
+                uid: currentUser ? currentUser.uid : 'local',
+                bettorName: userNickname || '神秘同门',
+                time: nowStr,
+                createdAt: Date.now(),
+                items: itemsSnapshot,
+                stake: stake,
+                totalOdds: totalOdds,
+                potentialPayout: potentialPayout,
+                quote: quote,
+                status: 'pending',
+                actualPayout: 0
+            };
+
+            if (isFirebaseReady && db && currentUser) {
+                try {
+                    const betsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cet4_group_bets');
+                    await addDoc(betsCol, order);
+                } catch (e) {
+                    console.error('云端同步注单失败:', e);
+                    allGroupBets.unshift(order);
+                    renderAllSyncedUI();
+                }
+            } else {
+                allGroupBets.unshift(order);
+                renderAllSyncedUI();
+            }
+
+            openTicketModal(order);
+            clearSlip();
+        };
+
+        // ================= 电子凭证弹窗 =================
+        window.openTicketModal = function(order) {
+            currentModalOrder = order;
+            document.getElementById('modal-ticket-bettor').textContent = order.bettorName || '神秘同门';
+            document.getElementById('modal-ticket-id').textContent = `#${order.id}`;
+            document.getElementById('modal-ticket-time').textContent = order.time;
+            document.getElementById('modal-ticket-stake').textContent = `${order.stake} 🍉`;
+            document.getElementById('modal-ticket-payout').textContent = `${order.potentialPayout} 🍉`;
+            document.getElementById('modal-ticket-quote').textContent = order.quote;
+
+            const itemsHtml = (order.items || []).map(it => `
+                <div class="flex justify-between items-center text-slate-200">
+                    <span>• ${it.name}</span>
+                    <span class="font-mono text-emerald-400 font-bold">@${Number(it.odds).toFixed(2)}</span>
+                </div>
+            `).join('');
+            document.getElementById('modal-ticket-items').innerHTML = itemsHtml;
+
+            const modal = document.getElementById('ticket-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeTicketModal = function() {
+            const modal = document.getElementById('ticket-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.copyTicketText = function() {
+            if (!currentModalOrder) return;
+            const o = currentModalOrder;
+            const itemNames = (o.items || []).map(i => `【${i.name} @${i.odds}】`).join(' + ');
+            const text = `🍉【2026 CET-4 课题组吃瓜战书】\n下注同门：${o.bettorName || '神秘同门'}\n凭证号：#${o.id}\n重注预测：${itemNames}\n投入：${o.stake} 吃瓜币 | 预计收益：${o.potentialPayout} 吃瓜币\n宣言：${o.quote}\n👉 点击课题组链接一起围观师弟查分名场面！`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 吃瓜战书已复制！快粘贴发到课题组微信群！', 'info');
+            } catch (err) {
+                showToast('复制失败，请直接手机截屏发群里！', 'warn');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        // ================= 吃瓜热评区 =================
+        function renderComments() {
+            const list = document.getElementById('comments-list');
+            document.getElementById('comment-count').textContent = `共 ${allComments.length} 条高能吐槽`;
+            list.innerHTML = allComments.map(c => {
+                const timeStr = c.createdAt ? new Date(c.createdAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false }) : '刚刚';
+                return `
+                    <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3.5 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-xs text-emerald-400">${escapeHtml(c.author)}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">${escapeHtml(c.badge || '课题组吃瓜')}</span>
+                            </div>
+                            <span class="text-[11px] text-slate-500">${timeStr}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(c.text)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.addComment = async function(e) {
+            e.preventDefault();
+            const authorInput = document.getElementById('comment-author');
+            const textInput = document.getElementById('comment-text');
+            const author = authorInput.value.trim() || userNickname || '匿名吃瓜同门';
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            const newComment = {
+                author: author,
+                text: text,
+                createdAt: Date.now(),
+                badge: '微信群同门'
+            };
+
+            textInput.value = '';
+            if (isFirebaseReady && db && currentUser) {
+                try {
+                    const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cet4_group_comments');
+                    await addDoc(commentsCol, newComment);
+                    showToast('💬 吐槽已同步至课题组实时热评墙！', 'info');
+                } catch (err) {
+                    allComments.unshift(newComment);
+                    renderComments();
+                }
+            } else {
+                allComments.unshift(newComment);
+                renderComments();
+                showToast('💬 吐槽已成功上墙！', 'info');
+            }
+        };
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        // ================= 上帝视角 · 模拟开奖台（全课题组结算） =================
+        window.toggleGodPanel = function() {
+            const body = document.getElementById('god-panel-body');
+            const chevron = document.getElementById('god-panel-chevron');
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        };
+
+        window.randomTragicScore = function() {
+            const pools = [278, 312, 345, 368, 389, 412, 421, 424];
+            const score = pools[Math.floor(Math.random() * pools.length)];
+            document.getElementById('sim-score').value = score;
+            document.getElementById('sim-prop-chinglish').checked = true;
+            document.getElementById('sim-prop-flag').checked = true;
+            document.getElementById('sim-prop-sleep').checked = score < 300;
+            showToast(`🎲 已生成经典惨烈分数：${score} 分！`, 'warn');
+        };
+
+        window.triggerUpsetScore = function() {
+            const upsetScores = [426, 432, 468];
+            const score = upsetScores[Math.floor(Math.random() * upsetScores.length)];
+            document.getElementById('sim-score').value = score;
+            document.getElementById('sim-prop-sleep').checked = false;
+            document.getElementById('sim-prop-flag').checked = false;
+            showToast(`⚡ 警告！触发史诗级爆冷高分：${score} 分！`, 'error');
+        };
+
+        window.settleAllBets = async function() {
+            const score = parseInt(document.getElementById('sim-score').value, 10);
+            if (isNaN(score) || score < 0 || score > 710) {
+                showToast('⚠️ 请输入有效的四级分数 (0 - 710)！', 'warn');
+                return;
+            }
+
+            const propSleep = document.getElementById('sim-prop-sleep').checked;
+            const propChinglish = document.getElementById('sim-prop-chinglish').checked;
+            const propFlag = document.getElementById('sim-prop-flag').checked && (score < 425);
+
+            const winningIds = new Set();
+            if (score < 425) winningIds.add('pass_no');
+            else winningIds.add('pass_yes');
+
+            if (score < 300) winningIds.add('range_u300');
+            else if (score <= 379) winningIds.add('range_300_379');
+            else if (score <= 424) winningIds.add('range_380_424');
+            else if (score <= 450) winningIds.add('range_425_450');
+            else winningIds.add('range_o450');
+
+            if (propSleep) winningIds.add('prop_sleep');
+            if (propChinglish) winningIds.add('prop_chinglish');
+            if (propFlag) winningIds.add('prop_flag');
+
+            const myUid = currentUser ? currentUser.uid : 'local';
+            let settledCount = 0;
+            let myWonPayout = 0;
+            let mySettledStake = 0;
+            const leaderboardMap = {};
+
+            for (const order of allGroupBets) {
+                const bettor = order.bettorName || '神秘同门';
+                if (!leaderboardMap[bettor]) leaderboardMap[bettor] = { name: bettor, net: 0, stake: 0 };
+
+                if (order.status === 'pending') {
+                    settledCount++;
+                    const isAllHit = (order.items || []).every(item => winningIds.has(item.id));
+                    const newStatus = isAllHit ? 'won' : 'lost';
+                    const payout = isAllHit ? order.potentialPayout : 0;
+
+                    order.status = newStatus;
+                    order.actualPayout = payout;
+
+                    if (order.uid === myUid) {
+                        mySettledStake += order.stake;
+                        if (isAllHit) {
+                            balance += payout;
+                            myWonPayout += payout;
+                        }
+                    }
+
+                    // 更新云端注单状态
+                    if (isFirebaseReady && db && currentUser && order.docId) {
+                        try {
+                            const orderRef = doc(db, 'artifacts', appId, 'public', 'data', 'cet4_group_bets', order.docId);
+                            await updateDoc(orderRef, { status: newStatus, actualPayout: payout });
+                        } catch (e) {
+                            console.error('更新注单状态失败:', e);
+                        }
+                    }
+                }
+
+                // 统计全组所有已结算战绩
+                if (order.status === 'won' || order.status === 'lost') {
+                    leaderboardMap[bettor].stake += (order.stake || 0);
+                    leaderboardMap[bettor].net += ((order.actualPayout || 0) - (order.stake || 0));
+                }
+            }
+
+            await syncUserProfile();
+            renderAllSyncedUI();
+
+            // 渲染开奖战报弹窗
+            const resScoreEl = document.getElementById('res-score-display');
+            const resBadgeEl = document.getElementById('res-status-badge');
+            resScoreEl.textContent = `${score} 分`;
+
+            if (score >= 425) {
+                resScoreEl.className = 'font-mono text-4xl sm:text-5xl font-black text-emerald-400 my-1';
+                resBadgeEl.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                resBadgeEl.textContent = '🎉 史诗级爆冷 · 师弟竟然过了！';
+                fireConfetti();
+            } else {
+                resScoreEl.className = 'font-mono text-4xl sm:text-5xl font-black text-rose-500 my-1';
+                resBadgeEl.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30';
+                resBadgeEl.textContent = score === 424 ? '💔 424分精准控分 · 现场破防！' : '❌ 遗憾落榜 · 全组预言成功！';
+                if (myWonPayout > mySettledStake) fireConfetti();
+            }
+
+            const propsList = [];
+            if (propSleep) propsList.push('✅ 听力直接睡着 / 涂错答题卡');
+            if (propChinglish) propsList.push('✅ 作文写出中式神仙翻译');
+            if (propFlag) propsList.push('✅ 考完宣称“稳了”但实际不过');
+            if (propsList.length === 0) propsList.push('⚪ 无特殊考场名场面触发');
+            document.getElementById('res-props-summary').innerHTML = propsList.map(p => `<div>${p}</div>`).join('');
+
+            // 渲染课题组战绩榜单
+            const boardArr = Object.values(leaderboardMap).sort((a, b) => b.net - a.net);
+            const boardEl = document.getElementById('res-group-leaderboard');
+            if (boardArr.length === 0) {
+                boardEl.innerHTML = `<div class="text-slate-500 text-center py-2">暂无已结算同门记录</div>`;
+            } else {
+                boardEl.innerHTML = boardArr.map((row, idx) => {
+                    const rankEmoji = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                    const netColor = row.net >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                    const netStr = row.net >= 0 ? `+${row.net} 🍉` : `${row.net} 🍉`;
+                    return `
+                        <div class="flex items-center justify-between bg-slate-900/90 px-3 py-2 rounded-lg border border-slate-800/80">
+                            <span class="font-bold text-slate-200">${rankEmoji} ${escapeHtml(row.name)}</span>
+                            <span class="font-mono font-black ${netColor}">${netStr}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const netProfit = myWonPayout - mySettledStake;
+            document.getElementById('res-settled-count').textContent = `本轮结算 ${settledCount} 笔`;
+            const netEl = document.getElementById('res-net-profit');
+            if (mySettledStake === 0) {
+                netEl.textContent = '本轮未下注';
+                netEl.className = 'font-mono text-base font-bold text-slate-400';
+            } else if (netProfit >= 0) {
+                netEl.textContent = `+${netProfit} 🍉`;
+                netEl.className = 'font-mono text-2xl font-black text-emerald-400';
+            } else {
+                netEl.textContent = `${netProfit} 🍉`;
+                netEl.className = 'font-mono text-2xl font-black text-rose-400';
+            }
+            document.getElementById('res-new-balance').textContent = `当前余额: ${balance} 🍉`;
+
+            const modal = document.getElementById('result-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeResultModal = function() {
+            const modal = document.getElementById('result-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function fireConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
